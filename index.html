@@ -97,6 +97,9 @@
     <script src="gameboy.js"></script>
     
     <script>
+        // Ensure the GameboyJS namespace is properly initialized
+        var GameboyJS = GameboyJS || {};
+        
         // First, let's define the function to load the boot ROM
         function loadboot(p) {
             var boot = [
@@ -125,62 +128,86 @@
             p.usingBootRom = true;
         }
 
-        // Initialize GameBoy emulator
+        // Initialize GameBoy emulator after ensuring the page is loaded
         document.addEventListener('DOMContentLoaded', function() {
-            // Get DOM elements
-            var canvas = document.getElementById('screen');
-            var pauseBtn = document.getElementById('pause-btn');
-            var resetBtn = document.getElementById('reset-btn');
-            var soundToggle = document.getElementById('sound-toggle');
-            var zoomSelect = document.getElementById('zoom-select');
-            
-            // Configure initial zoom
-            var initialZoom = parseInt(zoomSelect.value);
-            
-            // Create a file input reader
-            var fileInput = document.getElementById('file');
-            var romReader = new GameboyJS.RomFileReader(fileInput);
-            
-            // Initialize GameBoy with proper options
-            var gameboy = new GameboyJS.Gameboy(canvas, {
-                zoom: initialZoom,
-                romReaders: [romReader]
-            });
-
-            // Set up event listeners
-            var isPaused = false;
-            pauseBtn.addEventListener('click', function() {
-                isPaused = !isPaused;
-                gameboy.pause(isPaused);
-                pauseBtn.textContent = isPaused ? 'Resume' : 'Pause';
-            });
-
-            resetBtn.addEventListener('click', function() {
-                var loadedRom = gameboy.cpu.memory.rom;
-                if (loadedRom) {
-                    gameboy.cpu.stop();
-                    gameboy.cpu.reset();
-                    gameboy.cpu.loadRom(loadedRom);
-                    gameboy.setStatus('Game Reset and Running:');
-                    gameboy.cpu.run();
-                    
-                    if (isPaused) {
-                        isPaused = false;
-                        pauseBtn.textContent = 'Pause';
-                    }
+            try {
+                // Get DOM elements
+                var canvas = document.getElementById('screen');
+                var pauseBtn = document.getElementById('pause-btn');
+                var resetBtn = document.getElementById('reset-btn');
+                var soundToggle = document.getElementById('sound-toggle');
+                var zoomSelect = document.getElementById('zoom-select');
+                var errorElement = document.getElementById('error');
+                
+                // Configure initial zoom
+                var initialZoom = parseInt(zoomSelect.value);
+                
+                // Create a file input reader
+                var fileInput = document.getElementById('file');
+                
+                // Check if GameboyJS is properly defined before using it
+                if (typeof GameboyJS === 'undefined') {
+                    throw new Error("GameboyJS library not loaded properly");
                 }
-            });
+                
+                if (typeof GameboyJS.RomFileReader === 'undefined') {
+                    throw new Error("RomFileReader not available");
+                }
+                
+                var romReader = new GameboyJS.RomFileReader(fileInput);
+                
+                // Initialize GameBoy with proper options
+                if (typeof GameboyJS.Gameboy === 'undefined') {
+                    throw new Error("Gameboy class not available");
+                }
+                
+                var gameboy = new GameboyJS.Gameboy(canvas, {
+                    zoom: initialZoom,
+                    romReaders: [romReader]
+                });
 
-            soundToggle.addEventListener('change', function() {
-                gameboy.setSoundEnabled(this.checked);
-            });
+                // Set up event listeners
+                var isPaused = false;
+                pauseBtn.addEventListener('click', function() {
+                    isPaused = !isPaused;
+                    gameboy.pause(isPaused);
+                    pauseBtn.textContent = isPaused ? 'Resume' : 'Pause';
+                });
 
-            zoomSelect.addEventListener('change', function() {
-                gameboy.setScreenZoom(parseInt(this.value));
-            });
+                resetBtn.addEventListener('click', function() {
+                    var loadedRom = gameboy.cpu.memory.rom;
+                    if (loadedRom) {
+                        gameboy.cpu.stop();
+                        gameboy.cpu.reset();
+                        gameboy.cpu.loadRom(loadedRom);
+                        gameboy.setStatus('Game Reset and Running:');
+                        gameboy.cpu.run();
+                        
+                        if (isPaused) {
+                            isPaused = false;
+                            pauseBtn.textContent = 'Pause';
+                        }
+                    }
+                });
 
-            // Initialize sound state
-            gameboy.setSoundEnabled(soundToggle.checked);
+                soundToggle.addEventListener('change', function() {
+                    gameboy.setSoundEnabled(this.checked);
+                });
+
+                zoomSelect.addEventListener('change', function() {
+                    gameboy.setScreenZoom(parseInt(this.value));
+                });
+
+                // Initialize sound state
+                gameboy.setSoundEnabled(soundToggle.checked);
+                
+            } catch (error) {
+                // Display any initialization errors
+                var errorElement = document.getElementById('error');
+                errorElement.classList.remove('hide');
+                errorElement.textContent = "Initialization error: " + error.message;
+                console.error("GameBoy initialization error:", error);
+            }
         });
     </script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
