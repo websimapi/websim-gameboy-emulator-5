@@ -93,6 +93,9 @@
         <p><small>Powered by <a href="https://github.com/juchi/gameboy.js" target="_blank">gameboy.js</a></small></p>
     </div>
 
+    <!-- Load the gameboy.js script first -->
+    <script src="gameboy.js"></script>
+    
     <script>
         // First, let's define the function to load the boot ROM
         function loadboot(p) {
@@ -124,10 +127,6 @@
 
         // Initialize GameBoy emulator
         document.addEventListener('DOMContentLoaded', function() {
-            // Ensure GameboyJS object is defined
-            var GameboyJS = window.GameboyJS || {};
-            window.GameboyJS = GameboyJS;
-
             // Get DOM elements
             var canvas = document.getElementById('screen');
             var pauseBtn = document.getElementById('pause-btn');
@@ -138,9 +137,14 @@
             // Configure initial zoom
             var initialZoom = parseInt(zoomSelect.value);
             
-            // Initialize GameBoy
+            // Create a file input reader
+            var fileInput = document.getElementById('file');
+            var romReader = new GameboyJS.RomFileReader(fileInput);
+            
+            // Initialize GameBoy with proper options
             var gameboy = new GameboyJS.Gameboy(canvas, {
-                zoom: initialZoom
+                zoom: initialZoom,
+                romReaders: [romReader]
             });
 
             // Set up event listeners
@@ -179,8 +183,6 @@
             gameboy.setSoundEnabled(soundToggle.checked);
         });
     </script>
-    <script src="gameboy.js"></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
 </html>
-
